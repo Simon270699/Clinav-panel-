@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinavé · Centro de control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF1EC; --surface:#fff; --ink:#14201A; --muted:#61705F; --line:#E2E8E0;
+  --jade:#0F6B52; --jade-suave:#E4F0EA; --jade-deep:#0A2C22; --jade-deep2:#0E3A2D;
+  --ambar:#B97B24; --ambar-suave:#FBF1E0; --coral:#BE3E2E; --coral-suave:#FBEAE6; --oro:#D9B97A;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Inter',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}
+.serif{font-family:'Fraunces',Georgia,serif}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.anim{animation:rise .5s cubic-bezier(.22,.68,.31,1) both}
+.fade{animation:fade .4s ease both}
+
+/* cabecera */
+.header{background:linear-gradient(160deg,var(--jade-deep) 0%,var(--jade-deep2) 70%);padding:24px 28px 112px;position:relative;overflow:hidden}
+.header .ring{position:absolute;border-radius:50%;border:1px solid rgba(217,185,122,.2);pointer-events:none}
+.header-inner{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.brand{font-size:27px;font-weight:600;font-style:italic;color:#F4F1E8;letter-spacing:.01em}
+.brand-sub{font-size:12px;color:rgba(244,241,232,.55);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
+nav.tabs{display:flex;gap:4px;background:rgba(255,255,255,.07);border-radius:999px;padding:5px;flex-wrap:wrap}
+.tab{border:none;cursor:pointer;border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:600;background:transparent;color:rgba(255,255,255,.65);transition:background .25s,color .25s,transform .15s;font-family:inherit}
+.tab:hover{color:#fff}
+.tab:active{transform:scale(.97)}
+.tab.activa{background:rgba(255,255,255,.15);color:#fff}
+
+/* contenido */
+.wrap{max-width:1200px;margin:-80px auto 0;padding:0 24px 60px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px;transition:transform .25s cubic-bezier(.22,.68,.31,1),box-shadow .25s;box-shadow:0 1px 2px rgba(10,44,34,.04)}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 28px -12px rgba(10,44,34,.18)}
+.eyebrow{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:8px}
+.grid{display:grid;gap:14px}
+.g-kpi{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.g-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.g-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.kpi-v{font-size:32px;font-weight:700;letter-spacing:-.01em;line-height:1.05}
+.kpi-s{font-size:12px;color:var(--muted);margin-top:5px}
+.mb{margin-bottom:18px}
+
+.preset,.btn{font-family:inherit;cursor:pointer;transition:all .2s}
+.preset{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600}
+.preset:hover{border-color:var(--jade);color:var(--jade)}
+.preset.on{background:var(--jade);border-color:var(--jade);color:#fff}
+.btn{border:none;border-radius:12px;background:var(--jade);color:#fff;font-weight:700;font-size:13.5px;padding:9px 18px;box-shadow:0 2px 8px -2px rgba(15,107,82,.4)}
+.btn:hover{background:#0C5A45}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--surface);color:var(--jade);border:1px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--jade)}
+input,textarea,select{font-family:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13.5px;background:var(--surface);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px rgba(15,107,82,.12)}
+label.field{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--muted);font-weight:600}
+label.field input,label.field select{color:var(--ink);font-weight:500}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #F0F3EF;vertical-align:middle}
+tr.row{transition:background .18s}
+tr.row:hover{background:#F5F8F4}
+.chip{border-radius:999px;padding:4px 11px;font-size:11.5px;font-weight:700;white-space:nowrap;display:inline-block}
+.chip.ok{background:var(--jade-suave);color:var(--jade)}
+.chip.warn{background:var(--ambar-suave);color:var(--ambar)}
+.tinput{width:150px;padding:5px 9px;font-size:12.5px}
+.ninput{width:60px;padding:5px 7px;text-align:right;font-size:13px}
+
+.linea{display:flex;justify-content:space-between;padding:12px 2px;border-bottom:1px solid #F0F3EF;font-size:14px}
+.barra{display:flex;height:30px;border-radius:999px;overflow:hidden;margin-top:12px}
+.barra>div{transition:width .7s cubic-bezier(.22,.68,.31,1)}
+.leyenda{display:flex;gap:14px;margin-top:9px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.sq{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+
+.semaforo{display:flex;gap:14px;align-items:center;padding:18px 20px;border-radius:18px;border:1px solid;margin-bottom:18px}
+.dropzone{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:border-color .2s,background .2s;font-size:13.5px}
+.dropzone:hover,.dropzone.drag{border-color:var(--jade);background:var(--jade-suave)}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:14px}
+.shot{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:#F5F8F4}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot button{position:absolute;top:5px;right:5px;border:none;background:rgba(20,32,26,.72);color:#fff;border-radius:8px;width:24px;height:24px;cursor:pointer;font-size:13px;line-height:1}
+.x{border:none;background:transparent;color:var(--coral);cursor:pointer;font-size:15px;border-radius:6px;padding:3px 6px;transition:background .18s}
+.x:hover{background:var(--coral-suave)}
+.hidden{display:none!important}
+.bar-track{height:9px;border-radius:999px;background:#EDF1EC;overflow:hidden;margin-top:6px}
+.bar-fill{height:100%;border-radius:999px;transition:width .7s cubic-bezier(.22,.68,.31,1)}
+.pill-add{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:4px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--jade-deep);color:#F4F1E8;padding:11px 20px;border-radius:12px;font-size:13.5px;opacity:0;transition:opacity .3s,transform .3s;z-index:50;box-shadow:0 12px 32px -10px rgba(10,44,34,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mini-note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px}
+.src-tag{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.03em;color:var(--jade);background:var(--jade-suave);border-radius:6px;padding:2px 7px;margin-left:6px;text-transform:uppercase}
+h3.sec{font-size:15px;font-weight:700;margin:0 0 12px}
+.split{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){.anim,.fade,.card,.btn,.tab,.barra>div,.bar-fill{animation:none;transition:none}}
+@media(max-width:640px){.header{padding:20px 18px 110px}.wrap{padding:0 14px 50px}.kpi-v{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="ring" style="right:-80px;top:-110px;width:340px;height:340px"></div>
+  <div class="ring" style="right:40px;top:-60px;width:200px;height:200px;opacity:.6"></div>
+  <div class="header-inner">
+    <div class="fade">
+      <div class="brand serif">Clinavé</div>
+      <div class="brand-sub" id="rangoLabel">Centro de control</div>
+    </div>
+    <nav class="tabs fade" id="tabs"></nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- barra de filtros -->
+  <div class="card anim mb" style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:14px 18px">
+    <div id="presets" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <span id="customRange" class="hidden" style="display:flex;gap:8px;align-items:center">
+      <input type="date" id="desde"><span style="color:var(--muted)">→</span><input type="date" id="hasta">
+    </span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+      <span style="font-size:12px;color:var(--muted)" id="saveState">Guardado automático activo</span>
+      <button class="btn ghost" id="btnReset">Restaurar datos</button>
+    </div>
+  </div>
+
+  <div id="view"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// CLINAVÉ · Centro de control — web autónoma con guardado local
+// ============================================================
+const CFG_DEFAULT = { mxnEur:0.0501, usdEur:0.874, feePct:2.9, feeFijoUSD:0.30,
+  cogs:{1:5.1,2:7.3,3:9.5,4:11.6}, cogsExtraUSD:2.1 };
+
+const PEDIDOS_DEFAULT = [
+  {pedido:"#1061",fecha:"2026-07-10",cliente:"Arturo Martinez Rodríguez",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1916495431YQ",contacto:"",canal:""},
+  {pedido:"#1060",fecha:"2026-07-09",cliente:"Carmen Medina",totalMXN:698.0,unidades:3,cogsUSD:8.9,envio:"ENVIADO",tracking:"WSHMX1916674239YQ",contacto:"carmenmedina-o@hotmail.com",canal:""},
+  {pedido:"#1059",fecha:"2026-07-09",cliente:"Gabriela Garnica",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1916808240YQ",contacto:"dgarnicalopez@gmail.com",canal:""},
+  {pedido:"#1058",fecha:"2026-07-09",cliente:"Adriana Orozco",totalMXN:847.0,unidades:4,cogsUSD:10.5,envio:"ENVIADO",tracking:"WSHMX1916524333YQ",contacto:"magali.orav@gmail.com",canal:""},
+  {pedido:"#1057",fecha:"2026-07-09",cliente:"Gabriela Lopez Bueno",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1916827636YQ",contacto:"paolalooez123@icloud.com",canal:""},
+  {pedido:"#1056",fecha:"2026-07-08",cliente:"Zeidi Ambrocio",totalMXN:399.0,unidades:3,cogsUSD:8.9,envio:"ENVIADO",tracking:"WSHMX1916118149YQ",contacto:"zeydi.ambrocio05@gmail.com",canal:""},
+  {pedido:"#1055",fecha:"2026-07-08",cliente:"Aida Guadalupe Nava Lucio",totalMXN:997.0,unidades:5,cogsUSD:12.1,envio:"ENVIADO",tracking:"",contacto:"aidanavalucio@yahoo.com",canal:""},
+  {pedido:"#1054",fecha:"2026-07-07",cliente:"Mariana Becerril Gomez",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"",contacto:"marianabglz77@gmail.com",canal:""},
+  {pedido:"#1053",fecha:"2026-07-07",cliente:"Akihiki López",totalMXN:799.0,unidades:3,cogsUSD:8.9,envio:"ENVIADO",tracking:"",contacto:"akihikimizuki73@hotmail.com",canal:""},
+  {pedido:"#1052",fecha:"2026-07-07",cliente:"Abigail X Espinosa Garcia",totalMXN:997.0,unidades:5,cogsUSD:12.1,envio:"ENVIADO",tracking:"WSHMX1886288333YQ",contacto:"5618164778",canal:""},
+  {pedido:"#1051",fecha:"2026-07-07",cliente:"Abril Chávez",totalMXN:399.0,unidades:3,cogsUSD:8.9,envio:"ENVIADO",tracking:"WSHMX1886424602YQ",contacto:"5624155830",canal:""},
+  {pedido:"#1050",fecha:"2026-07-06",cliente:"Maria Asuncion Luis Ruiz",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1886357122YQ",contacto:"9711531857",canal:""},
+  {pedido:"#1049",fecha:"2026-07-06",cliente:"Jaqueline May Castillo",totalMXN:399.0,unidades:3,cogsUSD:8.9,envio:"ENVIADO",tracking:"WSHMX1886346203YQ",contacto:"9837528492",canal:""},
+  {pedido:"#1048",fecha:"2026-07-06",cliente:"Jordana Olea",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1886473520YQ",contacto:"6461030622",canal:""},
+  {pedido:"#1047",fecha:"2026-07-06",cliente:"Veronica Vázquez",totalMXN:698.0,unidades:3,cogsUSD:8.9,envio:"ENVIADO",tracking:"WSHMX1886625771YQ",contacto:"5569864126",canal:""},
+  {pedido:"#1046",fecha:"2026-07-06",cliente:"Omar Martinez",totalMXN:698.0,unidades:3,cogsUSD:8.9,envio:"ENVIADO",tracking:"WSHMX1886794100YQ",contacto:"4426144899",canal:""},
+  {pedido:"#1045",fecha:"2026-07-05",cliente:"Guadalupe Olmedo",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1886878765YQ",contacto:"7122641420",canal:""},
+  {pedido:"#1044",fecha:"2026-07-05",cliente:"Ana Arcelia Ochoa Telles",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1886330509YQ",contacto:"3541074551",canal:""},
+  {pedido:"#1043",fecha:"2026-07-05",cliente:"Leyvi Guzman",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1886565618YQ",contacto:"5585121690",canal:""},
+  {pedido:"#1042",fecha:"2026-07-05",cliente:"Giuliani Perez Barron",totalMXN:399.0,unidades:3,cogsUSD:8.9,envio:"ENVIADO",tracking:"WSHMX1886264711YQ",contacto:"4424690523",canal:""},
+  {pedido:"#1041",fecha:"2026-07-05",cliente:"Adrian Hernández Alvarado",totalMXN:1098.0,unidades:6,cogsUSD:14.8,envio:"ENVIADO",tracking:"WSHMX1886536004YQ",contacto:"5578758574",canal:""},
+  {pedido:"#1040",fecha:"2026-07-04",cliente:"Hilda Lara Calihua",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1039",fecha:"2026-07-03",cliente:"Socorro Barajas",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1038",fecha:"2026-07-03",cliente:"Alicia Rivera",totalMXN:399.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"WSHMX1866537108YQ",contacto:"lichirivera25@hotmail.com",canal:""},
+  {pedido:"#1037",fecha:"2026-07-02",cliente:"Joana Miranda",totalMXN:698.0,unidades:2,cogsUSD:8.9,envio:"ENVIADO",tracking:"WSHMX1866622164YQ",contacto:"jois_0813@hotmail.com",canal:""},
+  {pedido:"#1035",fecha:"2026-06-05",cliente:"Liliana Covarrubias",totalMXN:699.0,unidades:2,cogsUSD:7.3,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1034",fecha:"2026-05-23",cliente:"María Isabel Rodríguez Alarcon",totalMXN:699.0,unidades:2,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1033",fecha:"2026-05-23",cliente:"Celia Krysta Resano Nuño",totalMXN:399.0,unidades:1,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1032",fecha:"2026-05-22",cliente:"Jose Javier Medina de la Mora",totalMXN:449.0,unidades:2,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1031",fecha:"2026-05-22",cliente:"M Jesus Antonio Ordóñez Brasdefer",totalMXN:699.0,unidades:2,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1030",fecha:"2026-05-21",cliente:"Ana Luisa",totalMXN:404.1,unidades:1,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1029",fecha:"2026-05-21",cliente:"Patricia Velazquez Sandoval",totalMXN:648.0,unidades:3,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1028",fecha:"2026-05-21",cliente:"Mayra Salazar",totalMXN:404.1,unidades:2,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1027",fecha:"2026-05-21",cliente:"Gabriela Lopez Bueno",totalMXN:449.0,unidades:2,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1026",fecha:"2026-05-20",cliente:"Graciela Guzmán",totalMXN:699.0,unidades:2,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1025",fecha:"2026-05-19",cliente:"Teresa de Miguel",totalMXN:699.0,unidades:2,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1024",fecha:"2026-05-19",cliente:"Ma. Leticia Hernández Ayala",totalMXN:449.0,unidades:1,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+  {pedido:"#1023",fecha:"2026-05-19",cliente:"Rosalba Santos",totalMXN:449.0,unidades:2,envio:"ENVIADO",tracking:"",contacto:"",canal:""},
+];
+const EXCLUIDOS = ["#1036"];
+const GASTO_FB_DEFAULT = {"2026-07-01":50.24,"2026-07-02":50.24,"2026-07-03":50.24,"2026-07-04":50.24,"2026-07-05":50.24,"2026-07-06":50.24,"2026-07-07":50.24,"2026-07-08":50.24,"2026-07-09":50.24,"2026-07-10":50.22};
+
+// Embudo diario REAL de Shopify Analytics (1-10 julio 2026)
+// visitas=sesiones · addCart=sesiones con añadido · checkout=sesiones que llegaron al checkout
+const EMBUDO_DEFAULT = {
+  "2026-07-01":{visitas:50,addCart:8,checkout:7,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-02":{visitas:56,addCart:9,checkout:8,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-03":{visitas:149,addCart:20,checkout:12,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-04":{visitas:134,addCart:21,checkout:16,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-05":{visitas:223,addCart:36,checkout:31,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-06":{visitas:153,addCart:20,checkout:12,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-07":{visitas:235,addCart:44,checkout:30,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-08":{visitas:248,addCart:42,checkout:33,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-09":{visitas:169,addCart:24,checkout:13,ventasEmail:0,ventasSMS:0,ventasWA:0},
+  "2026-07-10":{visitas:96,addCart:16,checkout:8,ventasEmail:0,ventasSMS:0,ventasWA:0},
+};
+
+// Datos de Meta Ads del periodo (Ads Manager 1-10 jul). Editables en Embudo.
+const META_DEFAULT = { impresiones:45067, clics:1063, lpv:1204 };
+
+// Precio base sin complementos, en USD, para deducir cuántas ofertas aceptó cada pedido
+const COGS_BASE = { "1+1":7.3, "2+2":11.6 };
+const COMPLEMENTO_USD = 1.6;
+
+const KPIS_KWS_DEFAULT = {
+  klaviyo:{ enviados:"", aperturas:"", clics:"", ingresos:"", notas:"", shots:[] },
+  sms:{ enviados:"", clics:"", ingresos:"", notas:"", shots:[] },
+  whatsapp:{ enviados:"", respuestas:"", ingresos:"", notas:"", shots:[] },
+};
+
+// ---------- estado con persistencia ----------
+const LS="clinave_web_v6";
+let S = cargar();
+function cargar(){
+  try{ const r=JSON.parse(localStorage.getItem(LS)); if(r&&r.pedidos) return r; }catch(e){}
+  return { cfg:{...CFG_DEFAULT}, pedidos:JSON.parse(JSON.stringify(PEDIDOS_DEFAULT)),
+    gastoFB:{...GASTO_FB_DEFAULT}, embudo:JSON.parse(JSON.stringify(EMBUDO_DEFAULT)), meta:{...META_DEFAULT}, kws:JSON.parse(JSON.stringify(KPIS_KWS_DEFAULT)),
+    vista:"dashboard", preset:"julio", desde:"2026-07-01", hasta:hoyISO() };
+}
+let guardarTimer=null;
+function guardar(silencioso){
+  clearTimeout(guardarTimer);
+  guardarTimer=setTimeout(()=>{
+    try{ localStorage.setItem(LS,JSON.stringify(S)); if(!silencioso) toast("Cambios guardados"); }
+    catch(e){ toast("No se pudo guardar (memoria llena)"); }
+  },250);
+}
+
+// ---------- utilidades ----------
+function hoyISO(){ return new Date().toISOString().slice(0,10); }
+const eur2=n=>new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(n||0);
+const mxn=n=>new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN",minimumFractionDigits:2}).format(n||0);
+const numf=n=>new Intl.NumberFormat("es-ES").format(n||0);
+const pct=n=>((n||0)*100).toFixed(2)+"%";
+const fechaCorta=iso=>new Date(iso+"T00:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+const diasDesde=iso=>Math.floor((Date.now()-new Date(iso+"T00:00:00"))/86400000);
+function cogsUSD(u){ const c=S.cfg.cogs; if(u<=0)return 0; if(c[u]!==undefined)return c[u]; return c[4]+(u-4)*S.cfg.cogsExtraUSD; }
+
+// Complementos aceptados en un pedido = (COGS real − COGS base) / 1,60 $
+function complementos(p){
+  if(p.cogsUSD===undefined||p.cogsUSD==="")return 0;
+  const c=+p.cogsUSD;
+  const base = Math.abs(c-14.8)<0.01 ? COGS_BASE["2+2"] : COGS_BASE["1+1"];
+  return Math.max(0, Math.round((c-base)/COMPLEMENTO_USD));
+}
+function econ(p){
+  const ing=p.totalMXN*S.cfg.mxnEur;
+  const fee=ing*(S.cfg.feePct/100)+S.cfg.feeFijoUSD*S.cfg.usdEur;
+  const costeUSD=(p.cogsUSD!==undefined&&p.cogsUSD!=="")?+p.cogsUSD:cogsUSD(p.unidades);
+  const cogsE=costeUSD*S.cfg.usdEur;
+  return {ing,fee,cogsE,benef:ing-fee-cogsE};
+}
+function toast(t){ const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"),1900); }
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- filtrado + métricas ----------
+function pedidosRango(){ return S.pedidos.filter(p=>p.fecha>=S.desde&&p.fecha<=S.hasta&&!EXCLUIDOS.includes(p.pedido)); }
+function fbDias(){ return Object.keys(S.gastoFB).filter(f=>f>=S.desde&&f<=S.hasta).sort(); }
+function metricas(){
+  const ped=pedidosRango(); let factMXN=0,factEUR=0,fees=0,cogsT=0,bb=0,uds=0;
+  ped.forEach(p=>{const e=econ(p);factMXN+=p.totalMXN;factEUR+=e.ing;fees+=e.fee;cogsT+=e.cogsE;bb+=e.benef;uds+=p.unidades;});
+  const gastoFB=fbDias().reduce((s,f)=>s+S.gastoFB[f],0);
+  const bn=bb-gastoFB, margen=factEUR>0?bn/factEUR:0, roas=gastoFB>0?factEUR/gastoFB:null;
+  // embudo agregado
+  let vis=0,add=0,chk=0,ofC=0,ofP=0,vE=0,vS=0,vW=0,embHay=false;
+  Object.keys(S.embudo).forEach(f=>{ if(f>=S.desde&&f<=S.hasta){ const d=S.embudo[f];embHay=true;
+    vis+=+d.visitas||0;add+=+d.addCart||0;chk+=+d.checkout||0;ofC+=+d.ofertaCarrito||0;ofP+=+d.ofertaPost||0;
+    vE+=+d.ventasEmail||0;vS+=+d.ventasSMS||0;vW+=+d.ventasWA||0; } });
+  const convWeb= vis>0? ped.length/vis : null;
+  // --- ofertas / complementos aceptados ---
+  let nConOferta=0, nComplementos=0, factConOferta=0, factSinOferta=0, nSinOferta=0;
+  ped.forEach(p=>{ const c=complementos(p); const ing=p.totalMXN*S.cfg.mxnEur;
+    if(c>0){nConOferta++;nComplementos+=c;factConOferta+=ing;} else {nSinOferta++;factSinOferta+=ing;} });
+  const tasaOferta = ped.length>0 ? nConOferta/ped.length : null;
+  const aovConOferta = nConOferta>0 ? factConOferta/nConOferta : 0;
+  const aovSinOferta = nSinOferta>0 ? factSinOferta/nSinOferta : 0;
+  const upliftOferta = aovSinOferta>0 ? aovConOferta/aovSinOferta-1 : null;
+  // --- caídas por etapa ---
+  const caidaCarrito = vis>0 ? 1-add/vis : null;         // visita → carrito
+  const caidaCheckout = add>0 ? 1-chk/add : null;        // carrito → checkout
+  const caidaCompra = chk>0 ? 1-ped.length/chk : null;   // checkout → compra
+  // --- landing (Meta) ---
+  const mt=S.meta||{};
+  const ctr = mt.impresiones>0 ? mt.clics/mt.impresiones : null;
+  const convLanding = mt.lpv>0 ? ped.length/mt.lpv : null;
+  const landingACarrito = mt.lpv>0 ? add/mt.lpv : null;
+  return {ped,factMXN,factEUR,fees,cogsT,bb,bn,margen,roas,uds,gastoFB,nPed:ped.length,
+    aov:ped.length?factEUR/ped.length:0, cogsMed:ped.length?cogsT/ped.length:0, cpa:ped.length?gastoFB/ped.length:0,
+    emb:{vis,add,chk,ofC,ofP,vE,vS,vW,embHay,convWeb,pctAdd:vis>0?add/vis:null,
+      cpSesion:vis>0?gastoFB/vis:null, cpAdd:add>0?gastoFB/add:null, cpChk:chk>0?gastoFB/chk:null,
+      caidaCarrito,caidaCheckout,caidaCompra,
+      nConOferta,nComplementos,nSinOferta,tasaOferta,aovConOferta,aovSinOferta,upliftOferta,
+      ctr,convLanding,landingACarrito}};
+}
+
+// ============================================================
+// NAV
+// ============================================================
+const VISTAS=[["dashboard","Dashboard"],["pedidos","Pedidos"],["embudo","Embudo web"],["contabilidad","Contabilidad"],["marketing","Klaviyo · SMS · WhatsApp"],["ajustes","Ajustes"]];
+const PRESETS=[["julio","Julio"],["7","7 días"],["30","30 días"],["90","90 días"],["custom","Personalizado"]];
+
+function pintarNav(){
+  document.getElementById("tabs").innerHTML=VISTAS.map(([v,l])=>
+    `<button class="tab ${S.vista===v?'activa':''}" data-v="${v}">${l}</button>`).join("");
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{S.vista=b.dataset.v;guardar(true);render();});
+  document.getElementById("presets").innerHTML=PRESETS.map(([v,l])=>
+    `<button class="preset ${S.preset===v?'on':''}" data-p="${v}">${l}</button>`).join("");
+  document.querySelectorAll(".preset").forEach(b=>b.onclick=()=>aplicarPreset(b.dataset.p));
+  document.getElementById("customRange").classList.toggle("hidden",S.preset!=="custom");
+  document.getElementById("desde").value=S.desde;
+  document.getElementById("hasta").value=S.hasta;
+}
+function aplicarPreset(p){
+  S.preset=p;
+  if(p==="julio"){S.desde="2026-07-01";S.hasta=hoyISO();}
+  else if(p!=="custom"){const x=new Date();x.setDate(x.getDate()-parseInt(p,10));S.desde=x.toISOString().slice(0,10);S.hasta=hoyISO();}
+  guardar(true);pintarNav();render();
+}
+document.getElementById("desde").addEventListener("change",e=>{S.desde=e.target.value;guardar(true);render();});
+document.getElementById("hasta").addEventListener("change",e=>{S.hasta=e.target.value;guardar(true);render();});
+document.getElementById("btnReset").onclick=()=>{ if(confirm("¿Restaurar todos los datos a los valores iniciales? Se perderán los cambios y capturas guardados.")){ localStorage.removeItem(LS); S=cargar(); pintarNav(); render(); toast("Datos restaurados"); } };
+
+// ============================================================
+// RENDER PRINCIPAL
+// ============================================================
+function render(){
+  const M=metricas();
+  document.getElementById("rangoLabel").textContent=`${fechaCorta(S.desde)} — ${fechaCorta(S.hasta)}`;
+  const v=document.getElementById("view");
+  v.innerHTML=({dashboard:vDashboard,pedidos:vPedidos,embudo:vEmbudo,contabilidad:vContabilidad,marketing:vMarketing,ajustes:vAjustes}[S.vista])(M);
+  // enganchar handlers específicos de cada vista
+  ({dashboard:hDashboard,pedidos:hPedidos,embudo:hEmbudo,contabilidad:hContabilidad,marketing:hMarketing,ajustes:hAjustes}[S.vista])(M);
+}
+
+// ---------- DASHBOARD ----------
+function vDashboard(M){
+  const kpis=[
+    ["Facturación",eur2(M.factEUR),`${mxn(M.factMXN)} en pesos`,"var(--jade)"],
+    ["Beneficio neto",eur2(M.bn),"tras fees, COGS y publicidad",M.bn>=0?"var(--jade)":"var(--coral)"],
+    ["Pedidos",numf(M.nPed),`${numf(M.uds)} unidades`,"var(--ink)"],
+    ["Conversión web",M.emb.convWeb!==null?pct(M.emb.convWeb):"—",M.emb.convWeb!==null?`${numf(M.emb.vis)} sesiones`:"añade sesiones en Embudo","var(--ink)"],
+  ];
+  return `<div class="fade">
+    <div class="grid g-kpi mb">${kpis.map((k,i)=>`
+      <div class="card anim" style="animation-delay:${i*70}ms">
+        <div class="eyebrow">${k[0]}</div>
+        <div class="kpi-v serif" style="color:${k[3]}">${k[1]}</div>
+        <div class="kpi-s">${k[2]}</div>
+      </div>`).join("")}
+    </div>
+    <div class="card anim mb" style="animation-delay:280ms">
+      <div class="eyebrow">Facturación y beneficio por día</div>
+      <div id="chart" style="height:290px"></div>
+    </div>
+    <div class="grid g-3">
+      ${[["Ticket medio (AOV)",eur2(M.aov)],["Beneficio medio/pedido",eur2(M.nPed?M.bb/M.nPed:0)],
+         ["COGS medio/pedido",eur2(M.cogsMed),"var(--ambar)"],["Coste publicitario/pedido",eur2(M.cpa),"var(--ambar)"]]
+        .map((k,i)=>`<div class="card anim" style="animation-delay:${340+i*60}ms"><div class="eyebrow">${k[0]}</div>
+          <div class="serif" style="font-size:24px;font-weight:700;color:${k[2]||'var(--ink)'}">${k[1]}</div></div>`).join("")}
+    </div>
+  </div>`;
+}
+function hDashboard(M){ dibujarChart(M); }
+
+// mini gráfico SVG propio (sin librerías externas)
+function dibujarChart(M){
+  const cont=document.getElementById("chart"); if(!cont)return;
+  const porDia={};
+  M.ped.forEach(p=>{const e=econ(p);(porDia[p.fecha]=porDia[p.fecha]||{f:0,b:0});porDia[p.fecha].f+=e.ing;porDia[p.fecha].b+=e.benef;});
+  const dias=Object.keys(porDia).sort();
+  if(!dias.length){cont.innerHTML='<div style="color:var(--muted);padding:40px;text-align:center">Sin datos en este rango.</div>';return;}
+  const W=Math.max(cont.clientWidth,320),H=290,pad={l:52,r:14,t:16,b:34};
+  const maxV=Math.max(...dias.map(d=>porDia[d].f),1);
+  const x=i=>pad.l+(dias.length===1?(W-pad.l-pad.r)/2:i*(W-pad.l-pad.r)/(dias.length-1));
+  const y=val=>H-pad.b-(val/maxV)*(H-pad.t-pad.b);
+  const lineaF=dias.map((d,i)=>`${i?'L':'M'}${x(i)},${y(porDia[d].f)}`).join(" ");
+  const areaF=`${lineaF} L${x(dias.length-1)},${H-pad.b} L${x(0)},${H-pad.b} Z`;
+  const lineaB=dias.map((d,i)=>`${i?'L':'M'}${x(i)},${y(porDia[d].b)}`).join(" ");
+  let grid="";for(let g=0;g<=4;g++){const gy=pad.t+g*(H-pad.t-pad.b)/4;const val=maxV*(1-g/4);
+    grid+=`<line x1="${pad.l}" y1="${gy}" x2="${W-pad.r}" y2="${gy}" stroke="#EDF1EC"/><text x="${pad.l-8}" y="${gy+4}" text-anchor="end" font-size="11" fill="#61705F">${Math.round(val)} €</text>`;}
+  const etiquetas=dias.map((d,i)=>{ if(dias.length>8&&i%2!==0&&i!==dias.length-1)return"";
+    return `<text x="${x(i)}" y="${H-12}" text-anchor="middle" font-size="11" fill="#61705F">${fechaCorta(d)}</text>`;}).join("");
+  const puntos=dias.map((d,i)=>`<circle cx="${x(i)}" cy="${y(porDia[d].f)}" r="3.2" fill="#0F6B52"/>`).join("");
+  cont.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="overflow:visible">
+    <defs><linearGradient id="gj" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F6B52" stop-opacity=".22"/><stop offset="100%" stop-color="#0F6B52" stop-opacity=".02"/></linearGradient></defs>
+    ${grid}<path d="${areaF}" fill="url(#gj)"/><path d="${lineaF}" fill="none" stroke="#0F6B52" stroke-width="2.4"/>
+    <path d="${lineaB}" fill="none" stroke="#B97B24" stroke-width="2.2" stroke-dasharray="5 4"/>${puntos}${etiquetas}
+  </svg>
+  <div class="leyenda" style="justify-content:center"><span><span class="sq" style="background:#0F6B52"></span>Facturación</span><span><span class="sq" style="background:#B97B24"></span>Beneficio bruto</span></div>`;
+}
+
+// ---------- PEDIDOS ----------
+function vPedidos(M){
+  const cols=["Pedido","Fecha","Cliente","Estado","Días","Nº seguimiento","Canal","Uds","COGS $","Total MXN","Ingreso €","Beneficio €"];
+  return `<div class="card anim" style="padding:18px 8px 6px">
+    <div style="padding:0 14px" class="split"><h3 class="sec" style="margin:0">Pedidos del periodo · ${M.nPed}</h3>
+      <span class="mini-note" style="margin:0">Tracking, canal, unidades y COGS son editables · se guarda solo</span></div>
+    <div style="overflow-x:auto"><table><thead><tr>${cols.map((c,i)=>`<th style="text-align:${i>=7?'right':'left'}">${c}</th>`).join("")}</tr></thead><tbody>
+    ${M.ped.map((p,i)=>{const e=econ(p);const alerta=p.envio!=="ENVIADO"&&diasDesde(p.fecha)>2;const ch=p.envio==="ENVIADO"?"ok":"warn";const cht=p.envio==="ENVIADO"?"Enviado":(p.envio==="PARCIAL"?"Parcial":"Pendiente");
+      return `<tr class="row" data-i="${i}" ${alerta?'style="box-shadow:inset 3px 0 0 var(--coral);background:#FDF7F4"':''}>
+        <td style="font-weight:700">${esc(p.pedido)}</td><td>${fechaCorta(p.fecha)}</td>
+        <td><div style="font-weight:600">${esc(p.cliente)}</div>${p.contacto?`<div style="font-size:11.5px;color:var(--muted)">${esc(p.contacto)}</div>`:""}</td>
+        <td><span class="chip ${ch}">● ${cht}</span></td>
+        <td style="${alerta?'font-weight:700;color:var(--coral)':''}">${diasDesde(p.fecha)}${alerta?' ⚠':''}</td>
+        <td><input class="tinput e" data-k="tracking" placeholder="Añadir tracking…" value="${esc(p.tracking)}"></td>
+        <td><select class="e" data-k="canal" style="padding:5px 8px;font-size:12.5px"><option value="">—</option>${["Web","Email","SMS","WhatsApp"].map(o=>`<option ${p.canal===o?'selected':''}>${o}</option>`).join("")}</select></td>
+        <td style="text-align:right"><input class="ninput e" data-k="unidades" type="number" min="0" value="${p.unidades}"></td>
+        <td style="text-align:right"><input class="ninput e" data-k="cogsUSD" type="number" min="0" step="0.1" style="width:66px" placeholder="auto" value="${p.cogsUSD??""}"></td>
+        <td style="text-align:right">${mxn(p.totalMXN)}</td>
+        <td style="text-align:right;font-weight:600">${eur2(e.ing)}</td>
+        <td style="text-align:right;font-weight:700;color:${e.benef>=0?'var(--jade)':'var(--coral)'}">${eur2(e.benef)}</td>
+      </tr>`;}).join("")}
+    </tbody></table></div>
+    <div class="mini-note" style="padding:11px 14px">⚠ = pagado sin enviar hace +2 días. COGS $ = coste real del pedido (vacío = tarifa escalada). El beneficio descuenta fee de Shopify y COGS, no la publicidad.</div>
+  </div>`;
+}
+function hPedidos(M){
+  document.querySelectorAll("#view .e").forEach(inp=>{
+    const tr=inp.closest("tr"); const idxRango=+tr.dataset.i; const p=M.ped[idxRango];
+    const real=S.pedidos.indexOf(p);
+    inp.addEventListener("change",()=>{
+      let val=inp.value; const k=inp.dataset.k;
+      if(k==="unidades")val=Math.max(0,parseInt(val,10)||0);
+      if(k==="cogsUSD")val=val===""?undefined:Math.max(0,parseFloat(val)||0);
+      S.pedidos[real][k]=val; guardar(); render();
+    });
+  });
+}
+
+// ---------- EMBUDO WEB ----------
+const EMBUDO_CAMPOS=[
+  ["visitas","Sesiones","Shopify Analytics"],
+  ["addCart","Sesiones con añadido al carrito","Shopify Analytics"],
+  ["checkout","Sesiones que llegaron al checkout","Shopify Analytics"],
+  ["ventasEmail","Ventas por email","Klaviyo"],
+  ["ventasSMS","Ventas por SMS","SMS app"],
+  ["ventasWA","Ventas por WhatsApp","WhatsApp app"],
+];
+function vEmbudo(M){
+  const e=M.emb, mt=S.meta;
+  const pc = v => v===null||v===undefined ? "—" : (v*100).toFixed(1)+"%";
+  const pc2 = v => v===null||v===undefined ? "—" : (v*100).toFixed(2)+"%";
+  const pasos=[
+    ["Sesiones en la web",e.vis,"var(--jade)",null],
+    ["Añadieron al carrito",e.add,"#2E8B6F",e.caidaCarrito],
+    ["Iniciaron el checkout",e.chk,"#5AA98C",e.caidaCheckout],
+    ["Compraron",M.nPed,"var(--oro)",e.caidaCompra],
+  ];
+  const maxPaso=Math.max(...pasos.map(p=>p[1]),1);
+  // mayor fuga
+  const fugas=[["visita → carrito",e.caidaCarrito],["carrito → checkout",e.caidaCheckout],["checkout → compra",e.caidaCompra]].filter(f=>f[1]!==null);
+  const peor = fugas.length? fugas.reduce((a,b)=>b[1]>a[1]?b:a) : null;
+  const totalCanal=e.vE+e.vS+e.vW;
+
+  return `<div class="fade">
+    ${peor?`<div class="semaforo anim" style="background:var(--ambar-suave);border-color:#EED9B4;margin-bottom:18px">
+      <span style="font-size:26px">🔍</span>
+      <div><div class="serif" style="font-size:17.5px;font-weight:600;color:#8A5A12;line-height:1.35">
+        Tu mayor fuga está en <b>${peor[0]}</b>: se pierde el ${pc(peor[1])} de la gente.</div>
+        <div style="font-size:12.5px;color:#8A5A12;opacity:.85;margin-top:4px">
+          De cada 100 visitas acabas con ${(e.convWeb*100).toFixed(1)} compras. Arreglar este paso es lo que más pedidos te daría sin gastar más en ads.</div></div></div>`:""}
+
+    <div class="grid g-3 mb">
+      ${[["Conversión global",pc2(e.convWeb),`${numf(e.vis)} sesiones → ${M.nPed} pedidos`],
+         ["% añadido al carrito",pc(e.pctAdd),`${numf(e.add)} sesiones con carrito`],
+         ["Checkout → compra",e.caidaCompra!==null?pc(1-e.caidaCompra):"—",`${numf(e.chk)} checkouts iniciados`],
+         ["AOV medio",eur2(M.aov),"ticket medio del periodo"],
+         ["Coste por sesión",e.cpSesion!==null?eur2(e.cpSesion):"—","gasto ads ÷ sesiones"],
+         ["Coste por añadido al carrito",e.cpAdd!==null?eur2(e.cpAdd):"—","gasto ads ÷ sesiones con carrito"]]
+        .map((k,i)=>`<div class="card anim" style="animation-delay:${i*50}ms"><div class="eyebrow">${k[0]}</div>
+          <div class="serif" style="font-size:26px;font-weight:700">${k[1]}</div><div class="kpi-s">${k[2]}</div></div>`).join("")}
+    </div>
+
+    <div class="grid g-2 mb">
+      <div class="card anim">
+        <h3 class="sec">Embudo de conversión · dónde se cae la gente</h3>
+        ${pasos.map((p,i)=>{const w=Math.max(3,(p[1]/maxPaso)*100);
+          return `<div style="margin-bottom:14px"><div class="split" style="margin-bottom:3px">
+            <span style="font-size:13px;font-weight:600">${p[0]}</span>
+            <span style="font-size:13px"><b>${numf(p[1])}</b>${p[3]!==null?` <span style="color:var(--coral);font-size:11.5px;font-weight:700">−${pc(p[3])}</span>`:""}</span></div>
+            <div class="bar-track" style="height:15px"><div class="bar-fill" style="width:${w}%;background:${p[2]}"></div></div>
+            ${p[3]!==null?`<div style="font-size:11px;color:var(--muted);margin-top:3px">pasan ${pc(1-p[3])} del paso anterior</div>`:""}</div>`;}).join("")}
+        <div class="mini-note">Coste acumulado: ${e.cpSesion!==null?eur2(e.cpSesion):"—"} por sesión · ${e.cpAdd!==null?eur2(e.cpAdd):"—"} por carrito · ${e.cpChk!==null?eur2(e.cpChk):"—"} por checkout · ${eur2(M.cpa)} por venta.</div>
+      </div>
+
+      <div class="card anim" style="animation-delay:80ms">
+        <h3 class="sec">Conversión de ofertas (complementos)</h3>
+        <div class="split" style="margin-bottom:14px">
+          <div><div class="eyebrow">Tasa de aceptación</div>
+            <div class="serif" style="font-size:30px;font-weight:700;color:var(--jade)">${pc(e.tasaOferta)}</div>
+            <div class="kpi-s">${e.nConOferta} de ${M.nPed} pedidos aceptaron al menos un complemento</div></div>
+          <div style="text-align:right"><div class="eyebrow">Complementos</div>
+            <div class="serif" style="font-size:30px;font-weight:700">${numf(e.nComplementos)}</div>
+            <div class="kpi-s">${M.nPed?(e.nComplementos/M.nPed).toFixed(2):0} por pedido</div></div>
+        </div>
+        <div class="linea"><span>AOV sin complementos <span style="color:var(--muted)">(${e.nSinOferta} ped.)</span></span><b>${eur2(e.aovSinOferta)}</b></div>
+        <div class="linea"><span>AOV con complementos <span style="color:var(--muted)">(${e.nConOferta} ped.)</span></span><b style="color:var(--jade)">${eur2(e.aovConOferta)}</b></div>
+        <div class="linea" style="border:none"><span><b>Subida del ticket</b></span>
+          <b class="serif" style="font-size:19px;color:var(--jade)">${e.upliftOferta!==null?"+"+(e.upliftOferta*100).toFixed(0)+"%":"—"}</b></div>
+        <div class="bar-track" style="height:12px;margin-top:10px"><div class="bar-fill" style="width:${(e.tasaOferta||0)*100}%;background:var(--jade)"></div></div>
+        <div class="mini-note">Deducido del COGS real: cada ${COMPLEMENTO_USD} $ extra sobre la base equivale a un complemento aceptado (Roller, Bloqueador, Stick, Potenciador, Limpiador…).</div>
+      </div>
+    </div>
+
+    <div class="grid g-2 mb">
+      <div class="card anim">
+        <h3 class="sec">Landing y anuncios (Meta)</h3>
+        <div class="linea"><span>Impresiones</span><b>${numf(mt.impresiones)}</b></div>
+        <div class="linea"><span>Clics en el anuncio</span><b>${numf(mt.clics)} <span style="color:var(--muted);font-weight:400">· CTR ${pc2(e.ctr)}</span></b></div>
+        <div class="linea"><span>Vistas de la landing</span><b>${numf(mt.lpv)}</b></div>
+        <div class="linea"><span>Landing → añadido al carrito</span><b>${pc(e.landingACarrito)}</b></div>
+        <div class="linea" style="border:none"><span><b>Conversión por landing</b></span>
+          <b class="serif" style="font-size:19px;color:${(e.convLanding||0)>=0.02?'var(--jade)':'var(--ambar)'}">${pc2(e.convLanding)}</b></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          ${[["impresiones","Impresiones"],["clics","Clics"],["lpv","Vistas landing"]].map(([k,l])=>
+            `<label class="field" style="flex:1;min-width:110px">${l}<input type="number" min="0" data-meta="${k}" value="${mt[k]??""}"></label>`).join("")}
+        </div>
+        <div class="mini-note">Datos del Ads Manager para el periodo completo. Actualízalos cuando cambies el rango de fechas.</div>
+      </div>
+
+      <div class="card anim" style="animation-delay:80ms">
+        <h3 class="sec">Ventas por canal de recuperación</h3>
+        ${totalCanal>0?[["Email",e.vE,"#0F6B52"],["SMS",e.vS,"#B97B24"],["WhatsApp",e.vW,"#3DA35D"]].map(c=>{
+          const w=(c[1]/totalCanal)*100;
+          return `<div style="margin-bottom:12px"><div class="split" style="margin-bottom:2px">
+            <span style="font-size:13px;font-weight:600"><span class="sq" style="background:${c[2]}"></span>${c[0]}</span>
+            <span style="font-size:13px"><b>${numf(c[1])}</b> · ${w.toFixed(0)}%</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${c[2]}"></div></div></div>`;}).join("")
+          :`<div class="mini-note" style="padding:14px 0">Aún sin datos. Registra abajo, día a día, cuántas ventas vinieron por email (Klaviyo), SMS y WhatsApp para ver qué canal recupera más carritos abandonados.</div>`}
+        <div class="linea" style="border:none;margin-top:8px"><span>Total recuperadas</span><b>${numf(totalCanal)}</b>
+        </div>
+        <div class="mini-note">Ahora mismo pierdes ${numf(e.chk-M.nPed)} checkouts iniciados sin comprar. Ahí es donde estos canales recuperan dinero.</div>
+      </div>
+    </div>
+
+    <div class="card anim">
+      <div class="split"><h3 class="sec" style="margin:0">Registro diario del embudo</h3>
+        <span style="display:flex;gap:8px;align-items:center"><input type="date" id="embFecha" value="${hoyISO()}"><button class="btn" id="embAdd">Abrir día</button></span></div>
+      <div class="mini-note" style="margin-top:6px">Visitas, carrito y checkout vienen de Shopify Analytics. Las ventas por canal las rellenas tú desde Klaviyo / SMS / WhatsApp.</div>
+      <div id="embForm"></div>
+      <div id="embLista" style="margin-top:16px"></div>
+    </div>
+  </div>`;
+}
+function hEmbudo(M){
+  const cont=document.getElementById("embForm");
+  const pintarForm=(f)=>{
+    const d=S.embudo[f]||{};
+    cont.innerHTML=`<div class="card" style="margin-top:14px;background:#F8FBF8">
+      <div class="eyebrow">Día ${fechaCorta(f)} · ${f}</div>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+        ${EMBUDO_CAMPOS.map(([k,l,src])=>`<label class="field">${l}<span class="src-tag">${src}</span>
+          <input type="number" min="0" step="any" data-ek="${k}" value="${d[k]??""}" placeholder="0"></label>`).join("")}
+      </div></div>`;
+    cont.querySelectorAll("[data-ek]").forEach(inp=>inp.addEventListener("change",()=>{
+      S.embudo[f]=S.embudo[f]||{}; S.embudo[f][inp.dataset.ek]=inp.value===""?0:+inp.value; guardar(); render();
+      // re-abre el mismo día tras el re-render
+      setTimeout(()=>{const nf=document.getElementById("embFecha");if(nf){nf.value=f;document.getElementById("embAdd").click();}},0);
+    }));
+  };
+  document.getElementById("embAdd").onclick=()=>{const f=document.getElementById("embFecha").value;if(f)pintarForm(f);};
+  // campos de Meta (impresiones, clics, vistas landing)
+  document.querySelectorAll("[data-meta]").forEach(inp=>inp.addEventListener("change",()=>{
+    S.meta[inp.dataset.meta]=inp.value===""?0:+inp.value; guardar(); render();
+  }));
+  // lista de días registrados en rango
+  const dias=Object.keys(S.embudo).filter(f=>f>=S.desde&&f<=S.hasta).sort();
+  const lista=document.getElementById("embLista");
+  if(dias.length){ lista.innerHTML=`<div class="eyebrow">Días registrados en el periodo</div>`+
+    dias.map(f=>{const d=S.embudo[f];return `<div class="linea"><span>${fechaCorta(f)}</span>
+      <span style="display:flex;gap:14px;align-items:center;font-size:13px;color:var(--muted)">
+        <span>${numf(d.visitas||0)} sesiones</span><span>${numf(d.addCart||0)} carrito</span><span>${numf(d.checkout||0)} checkout</span><span>${numf((+d.ventasEmail||0)+(+d.ventasSMS||0)+(+d.ventasWA||0))} recup.</span>
+        <button class="x" data-del="${f}">✕</button></span></div>`;}).join("");
+    lista.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{delete S.embudo[b.dataset.del];guardar();render();});
+  } else lista.innerHTML="";
+}
+
+// ---------- CONTABILIDAD (estilo Profit Calc) ----------
+function vContabilidad(M){
+  const salud=M.factEUR===0?"vacio":M.bn<0?"mal":M.margen<0.15?"justo":"bien";
+  const est={bien:["var(--jade-suave)","#C4DECF","var(--jade)","🟢"],justo:["var(--ambar-suave)","#EED9B4","#8A5A12","🟡"],
+    mal:["var(--coral-suave)","#F0CCC4","var(--coral)","🔴"],vacio:["var(--surface)","var(--line)","var(--muted)","⚪"]}[salud];
+  const p100=Math.round(M.margen*100);
+  const frase=salud==="vacio"?"No hay ventas en el rango seleccionado.":
+    salud==="mal"?`Estás en pérdidas: pierdes ${eur2(Math.abs(M.bn))}. Los costes superan lo que ingresas.`:
+    salud==="justo"?`Ganas ${eur2(M.bn)}, pero el margen es justo: de cada 100 € solo te quedas ${p100} €.`:
+    `Vas bien: ganas ${eur2(M.bn)}. De cada 100 € facturados, te quedas ${p100} € limpios.`;
+  const fbn=fbDias().length;
+  return `<div class="fade">
+    <div class="semaforo anim" style="background:${est[0]};border-color:${est[1]}">
+      <span style="font-size:26px">${est[3]}</span>
+      <div><div class="serif" style="font-size:17.5px;font-weight:600;color:${est[2]};line-height:1.35">${frase}</div>
+      ${salud!=="vacio"&&M.gastoFB>0&&M.nPed>0?`<div style="font-size:12.5px;color:${est[2]};opacity:.85;margin-top:4px">Cada pedido cuesta ${eur2(M.gastoFB/M.nPed)} de publicidad y deja ${eur2(M.bn/M.nPed)} netos.</div>`:""}</div>
+    </div>
+    <div class="grid g-2">
+      <div class="card anim">
+        <div class="eyebrow">Resultado del periodo · todo en euros</div>
+        ${[[`Facturación (${mxn(M.factMXN)})`,eur2(M.factEUR),"var(--ink)"],
+           [`Fees Shopify (${S.cfg.feePct}% + ${S.cfg.feeFijoUSD} USD/venta)`,"− "+eur2(M.fees),"var(--ambar)"],
+           [`COGS proveedor (${numf(M.uds)} uds)`,"− "+eur2(M.cogsT),"var(--ambar)"],
+           [`Publicidad Meta (${fbn} ${fbn===1?'día':'días'})`,"− "+eur2(M.gastoFB),"var(--ambar)"]]
+          .map(r=>`<div class="linea"><span>${r[0]}</span><b style="color:${r[2]}">${r[1]}</b></div>`).join("")}
+        <div class="linea" style="border:none;padding-top:14px;font-size:16.5px;font-weight:700"><span>Beneficio neto</span>
+          <span class="serif" style="font-size:21px;color:${M.bn>=0?'var(--jade)':'var(--coral)'}">${eur2(M.bn)}</span></div>
+        ${M.factEUR>0?`<div class="barra">
+          <div style="width:${Math.min(100,M.cogsT/M.factEUR*100)}%;background:#C98A3B"></div>
+          <div style="width:${Math.min(100,M.fees/M.factEUR*100)}%;background:#D9B97A"></div>
+          <div style="width:${Math.min(100,M.gastoFB/M.factEUR*100)}%;background:#EBD3A3"></div>
+          <div style="flex:1;background:${M.bn>=0?'var(--jade)':'var(--coral)'}"></div></div>
+          <div class="leyenda"><span><span class="sq" style="background:#C98A3B"></span>COGS</span><span><span class="sq" style="background:#D9B97A"></span>Fees</span><span><span class="sq" style="background:#EBD3A3"></span>Publicidad</span><span><span class="sq" style="background:var(--jade)"></span>Beneficio</span></div>`:""}
+      </div>
+
+      <div class="card anim" style="animation-delay:80ms">
+        <div class="eyebrow">Gasto publicitario · Meta / Facebook</div>
+        <div class="mini-note" style="margin-top:0;margin-bottom:12px">Elige el día, escribe lo gastado y pulsa Añadir. Se resta al instante.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <input type="date" id="fbFecha" value="${hoyISO()}"><input type="number" id="fbImporte" step="0.01" min="0" placeholder="€ gastados" style="width:120px">
+          <button class="btn" id="fbAdd">+ Añadir</button></div>
+        <div id="fbLista"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        ${[["Margen neto",(M.margen*100).toFixed(1)+"%",null,M.margen>=0?"var(--jade)":"var(--coral)"],
+           ["ROAS · facturación / publicidad",M.roas!==null?M.roas.toFixed(2):"—",M.roas===null?"registra el gasto publicitario":null,"var(--ink)"],
+           ["Beneficio por pedido",eur2(M.nPed?M.bn/M.nPed:0),"neto, tras todos los costes","var(--ink)"],
+           ["Punto de equilibrio publicitario",eur2(M.bb),"máximo en ads sin entrar en pérdidas","var(--ink)"]]
+          .map((k,i)=>`<div class="card anim" style="animation-delay:${160+i*70}ms"><div class="eyebrow">${k[0]}</div>
+            <div class="serif" style="font-size:27px;font-weight:700;color:${k[3]}">${k[1]}</div>${k[2]?`<div class="kpi-s">${k[2]}</div>`:""}</div>`).join("")}
+      </div>
+    </div>
+    <div class="card anim" style="margin-top:16px">
+      <h3 class="sec">Rentabilidad día a día</h3>
+      <div class="mini-note" style="margin-top:0;margin-bottom:12px">Beneficio neto de cada día, restando COGS, fees y la publicidad de ese día. Verde = ganaste dinero.</div>
+      <div style="overflow-x:auto"><table><thead><tr>
+        <th>Día</th><th style="text-align:right">Pedidos</th><th style="text-align:right">Facturación</th>
+        <th style="text-align:right">COGS</th><th style="text-align:right">Fees</th><th style="text-align:right">Publicidad</th>
+        <th style="text-align:right">Neto</th><th></th></tr></thead><tbody id="diarioBody"></tbody></table></div>
+    </div>
+  </div>`;
+}
+function hContabilidad(M){
+  // ---- tabla de rentabilidad diaria ----
+  const body=document.getElementById("diarioBody");
+  if(body){
+    const dias={};
+    // todos los días del rango con pedidos o con gasto
+    M.ped.forEach(p=>{const e=econ(p);(dias[p.fecha]=dias[p.fecha]||{n:0,f:0,c:0,fee:0});
+      dias[p.fecha].n++;dias[p.fecha].f+=e.ing;dias[p.fecha].c+=e.cogsE;dias[p.fecha].fee+=e.fee;});
+    fbDias().forEach(f=>{dias[f]=dias[f]||{n:0,f:0,c:0,fee:0};});
+    const orden=Object.keys(dias).sort();
+    if(!orden.length){body.innerHTML=`<tr><td colspan="8" style="color:var(--muted);padding:18px;text-align:center">Sin datos en este rango.</td></tr>`;return;}
+    const netos=orden.map(f=>{const d=dias[f];return d.f-d.c-d.fee-(S.gastoFB[f]||0);});
+    const mejor=Math.max(...netos);
+    body.innerHTML=orden.map((f,i)=>{const d=dias[f],ads=S.gastoFB[f]||0,neto=netos[i];
+      const top=neto===mejor&&neto>0;
+      return `<tr class="row">
+        <td style="font-weight:600">${fechaCorta(f)}${top?' <span class="chip ok" style="margin-left:4px">mejor día</span>':''}</td>
+        <td style="text-align:right">${d.n}</td>
+        <td style="text-align:right">${eur2(d.f)}</td>
+        <td style="text-align:right;color:var(--ambar)">${eur2(d.c)}</td>
+        <td style="text-align:right;color:var(--ambar)">${eur2(d.fee)}</td>
+        <td style="text-align:right;color:var(--ambar)">${eur2(ads)}</td>
+        <td style="text-align:right;font-weight:700;color:${neto>=0?'var(--jade)':'var(--coral)'}">${eur2(neto)}</td>
+        <td style="text-align:center">${neto>=0?'🟢':'🔴'}</td></tr>`;}).join("")
+      +`<tr style="background:#F5F8F4"><td style="font-weight:700">TOTAL</td><td style="text-align:right;font-weight:700">${M.nPed}</td>
+        <td style="text-align:right;font-weight:700">${eur2(M.factEUR)}</td><td style="text-align:right;font-weight:700">${eur2(M.cogsT)}</td>
+        <td style="text-align:right;font-weight:700">${eur2(M.fees)}</td><td style="text-align:right;font-weight:700">${eur2(M.gastoFB)}</td>
+        <td style="text-align:right;font-weight:700;color:${M.bn>=0?'var(--jade)':'var(--coral)'}">${eur2(M.bn)}</td><td></td></tr>`;
+  }
+
+  document.getElementById("fbAdd").onclick=()=>{
+    const f=document.getElementById("fbFecha").value,g=parseFloat(document.getElementById("fbImporte").value);
+    if(!f||isNaN(g)||g<0)return; S.gastoFB[f]=g; guardar(); render();
+  };
+  const dias=fbDias(), cont=document.getElementById("fbLista");
+  if(!dias.length){cont.innerHTML='<div class="mini-note" style="text-align:center;padding:16px 0">Sin gastos registrados en este rango.</div>';return;}
+  cont.innerHTML=dias.map(f=>`<div class="linea"><span>${fechaCorta(f)}</span>
+    <span style="display:flex;gap:8px;align-items:center"><b>${eur2(S.gastoFB[f])}</b><button class="x" data-del="${f}">✕</button></span></div>`).join("")
+    +`<div class="linea" style="border:none;font-weight:700"><span>Total del periodo</span><span style="color:var(--ambar)">${eur2(M.gastoFB)}</span></div>`;
+  cont.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{delete S.gastoFB[b.dataset.del];guardar();render();});
+}
+
+// ---------- MARKETING (Klaviyo/SMS/WhatsApp con capturas) ----------
+const APPS=[
+  ["klaviyo","Klaviyo · Email","#5B4FE8",[["enviados","Emails enviados"],["aperturas","Tasa de apertura (%)"],["clics","Tasa de clic (%)"],["ingresos","Ingresos atribuidos (€)"]]],
+  ["sms","SMS","#B97B24",[["enviados","SMS enviados"],["clics","Tasa de clic (%)"],["ingresos","Ingresos atribuidos (€)"]]],
+  ["whatsapp","WhatsApp","#3DA35D",[["enviados","Mensajes enviados"],["respuestas","Respuestas / conversaciones"],["ingresos","Ingresos atribuidos (€)"]]],
+];
+function vMarketing(M){
+  return `<div class="fade">
+    <div class="card anim mb" style="background:#F8FBF8">
+      <div class="split"><div><h3 class="sec" style="margin:0">Reportes de canales</h3>
+      <div class="mini-note" style="margin-top:4px">Sube las capturas de cada app y anota las cifras clave. Sirve para comparar de un vistazo qué canal rinde mejor cada semana.</div></div>
+      <div class="serif" style="font-size:15px;color:var(--muted)">Ingresos totales canales: <b style="color:var(--jade)">${eur2(APPS.reduce((s,a)=>s+(+S.kws[a[0]].ingresos||0),0))}</b></div></div>
+    </div>
+    <div class="grid g-3">
+    ${APPS.map(([id,nombre,color,campos],idx)=>{const k=S.kws[id];
+      return `<div class="card anim" style="animation-delay:${idx*80}ms">
+        <div class="split"><h3 class="sec" style="margin:0;color:${color}">${nombre}</h3></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px;margin:10px 0">
+          ${campos.map(([ck,cl])=>`<label class="field">${cl}<input type="number" min="0" step="any" data-app="${id}" data-k="${ck}" value="${k[ck]??""}" placeholder="0"></label>`).join("")}
+        </div>
+        <label class="field" style="margin-bottom:10px">Notas / conclusiones
+          <textarea data-app="${id}" data-k="notas" rows="2" placeholder="Ej: la campaña de bienvenida rinde x3…">${esc(k.notas)}</textarea></label>
+        <div class="dropzone" data-drop="${id}">📎 Arrastra o pulsa para subir capturas</div>
+        <input type="file" accept="image/*" multiple class="hidden" data-file="${id}">
+        <div class="shots" data-shots="${id}"></div>
+      </div>`;}).join("")}
+    </div>
+    <div class="card anim mb" style="margin-top:16px">
+      <h3 class="sec">Resumen para decidir</h3>
+      <div class="mini-note" style="margin-top:0">Compara el retorno de cada canal. El canal con más ingresos por mensaje enviado suele ser donde conviene invertir más.</div>
+      <div id="resumenCanales" style="margin-top:12px"></div>
+    </div>
+  </div>`;
+}
+function hMarketing(M){
+  document.querySelectorAll("[data-app]").forEach(inp=>inp.addEventListener("change",()=>{
+    const {app,k}=inp.dataset; S.kws[app][k]=inp.dataset.k==="notas"?inp.value:(inp.value===""?"":+inp.value); guardar();
+    if(k!=="notas")pintarResumen();
+  }));
+  // capturas
+  APPS.forEach(([id])=>{
+    const zone=document.querySelector(`[data-drop="${id}"]`), file=document.querySelector(`[data-file="${id}"]`);
+    zone.onclick=()=>file.click();
+    zone.ondragover=e=>{e.preventDefault();zone.classList.add("drag");};
+    zone.ondragleave=()=>zone.classList.remove("drag");
+    zone.ondrop=e=>{e.preventDefault();zone.classList.remove("drag");subirShots(id,e.dataTransfer.files);};
+    file.onchange=()=>subirShots(id,file.files);
+    pintarShots(id);
+  });
+  pintarResumen();
+}
+function subirShots(id,files){
+  const arr=[...files].filter(f=>f.type.startsWith("image/"));
+  if(!arr.length)return;
+  let pend=arr.length;
+  arr.forEach(f=>{const r=new FileReader();r.onload=()=>{
+    // comprimir a máx 900px para no llenar el almacenamiento
+    const img=new Image();img.onload=()=>{
+      const max=900,sc=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      S.kws[id].shots.push(c.toDataURL("image/jpeg",0.72));
+      if(--pend===0){guardar();pintarShots(id);toast("Captura añadida");}
+    };img.src=r.result;
+  };r.readAsDataURL(f);});
+}
+function pintarShots(id){
+  const cont=document.querySelector(`[data-shots="${id}"]`);if(!cont)return;
+  cont.innerHTML=S.kws[id].shots.map((src,i)=>`<div class="shot"><img src="${src}" alt="captura"><button data-rm="${i}">✕</button></div>`).join("");
+  cont.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{S.kws[id].shots.splice(+b.dataset.rm,1);guardar();pintarShots(id);});
+}
+function pintarResumen(){
+  const cont=document.getElementById("resumenCanales");if(!cont)return;
+  const datos=APPS.map(([id,nombre,color])=>{const k=S.kws[id];const ing=+k.ingresos||0,env=+k.enviados||0;
+    return {nombre,color,ing,env,porMsg:env>0?ing/env:null};});
+  const maxIng=Math.max(...datos.map(d=>d.ing),1);
+  cont.innerHTML=datos.map(d=>`<div style="margin-bottom:12px"><div class="split" style="margin-bottom:2px">
+    <span style="font-size:13px;font-weight:600"><span class="sq" style="background:${d.color}"></span>${d.nombre}</span>
+    <span style="font-size:13px">${eur2(d.ing)} ${d.porMsg!==null?`· <span style="color:var(--muted)">${eur2(d.porMsg)}/msg</span>`:""}</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${d.ing/maxIng*100}%;background:${d.color}"></div></div></div>`).join("")
+    ||`<div class="mini-note">Rellena los ingresos de cada canal para ver la comparativa.</div>`;
+}
+
+// ---------- AJUSTES ----------
+function vAjustes(M){
+  return `<div class="fade grid g-2">
+    <div class="card anim"><div class="eyebrow">Tipos de cambio y fees</div>
+      ${[["1 MXN en EUR","mxnEur","0.0001"],["1 USD en EUR","usdEur","0.001"],["Fee Shopify Payments (%)","feePct","0.1"],["Fee fijo por venta (USD)","feeFijoUSD","0.01"]]
+        .map(([l,k,st])=>`<div class="linea"><span>${l}</span><input class="cfg" data-k="${k}" type="number" step="${st}" value="${S.cfg[k]}" style="width:112px;text-align:right"></div>`).join("")}
+    </div>
+    <div class="card anim" style="animation-delay:90ms"><div class="eyebrow">COGS del proveedor · USD (tarifa por defecto)</div>
+      <div class="mini-note" style="margin-top:0;margin-bottom:8px">Se usa solo cuando un pedido no tiene su COGS real en la columna “COGS $”.</div>
+      ${[1,2,3,4].map(n=>`<div class="linea"><span>${n} unidad${n>1?'es':''}</span><input class="cfgcogs" data-n="${n}" type="number" step="0.1" value="${S.cfg.cogs[n]}" style="width:112px;text-align:right"></div>`).join("")}
+      <div class="linea" style="border:none"><span>Cada unidad extra desde la 5ª</span><input class="cfg" data-k="cogsExtraUSD" type="number" step="0.1" value="${S.cfg.cogsExtraUSD}" style="width:112px;text-align:right"></div>
+    </div>
+    <div class="card anim" style="animation-delay:180ms"><div class="eyebrow">Datos y respaldo</div>
+      <div class="mini-note" style="margin-top:0">Todo se guarda automáticamente en este navegador. Para compartir el estado con tu socio, exporta el archivo y que él lo importe.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <button class="btn" id="expJson">⬇ Exportar datos</button>
+        <button class="btn ghost" id="impBtn">⬆ Importar datos</button>
+        <input type="file" id="impFile" accept="application/json" class="hidden">
+      </div>
+      <div class="mini-note">Los tipos de cambio están precargados con los valores de hoy (EUR/MXN ≈ 19,97 · EUR/USD ≈ 1,14). Actualízalos cuando cambien.</div>
+    </div>
+  </div>`;
+}
+function hAjustes(M){
+  document.querySelectorAll(".cfg").forEach(i=>i.addEventListener("change",()=>{S.cfg[i.dataset.k]=parseFloat(i.value)||0;guardar();render();}));
+  document.querySelectorAll(".cfgcogs").forEach(i=>i.addEventListener("change",()=>{S.cfg.cogs[i.dataset.n]=parseFloat(i.value)||0;guardar();render();}));
+  document.getElementById("expJson").onclick=()=>{
+    const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="clinave-datos-"+hoyISO()+".json";a.click();toast("Datos exportados");
+  };
+  document.getElementById("impBtn").onclick=()=>document.getElementById("impFile").click();
+  document.getElementById("impFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+    r.onload=()=>{try{const d=JSON.parse(r.result);if(d.pedidos&&d.cfg){S=d;guardar();pintarNav();render();toast("Datos importados");}else toast("Archivo no válido");}catch(err){toast("Archivo no válido");}};
+    r.readAsText(f);};
+}
+
+// arranque
+pintarNav();
+render();
+window.addEventListener("resize",()=>{if(S.vista==="dashboard")dibujarChart(metricas());});
+</script>
+</body>
+</html>
